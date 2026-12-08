@@ -75,6 +75,10 @@ app.get("/auth/discord/callback", async (req, res) => {
       try { return JSON.parse(txt); }
       catch { throw new Error("Discord status " + r.status + ": " + txt.slice(0, 300)); }
     });
+      const txt = await r.text();
+      try { return JSON.parse(txt); }
+      catch { throw new Error("Discord status " + r.status + ": " + txt.slice(0, 300)); }
+    });
     if (!u.id) throw new Error("no user id");
     setCk(res, "st", mk({ id: u.id, name: u.global_name || u.username, exp: Date.now() + 6048e5 }), 604800);
     res.redirect("/");
