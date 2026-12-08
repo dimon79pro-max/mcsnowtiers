@@ -67,7 +67,7 @@ app.get("/auth/discord/callback", async (req, res) => {
   try {
     const c = ck(req);
     if (!req.query.code || !c.st_state || c.st_state !== req.query.state) throw new Error("bad state");
-    const t = await fetch("https://discord.com/api/oauth2/token", { method: "POST", headers: { "Content-Type": "application/x-www-form-urlencoded" },
+    const t = await fetch("https://discord.com/api/oauth2/token", { method: "POST", headers: { "Content-Type": "application/x-www-form-urlencoded", "User-Agent": "DiscordBot (https://mcsnowtiers-1.onrender.com, 1.0)" },
     body: new URLSearchParams({ client_id: CID, client_secret: SEC, grant_type: "authorization_code", code: req.query.code, redirect_uri: REDIR }) }).then(r => r.json());
     if (!t.access_token) throw new Error("token error: " + (t.error_description || t.error));
     const u = await fetch("https://discord.com/api/users/@me", { headers: { Authorization: "Bearer " + t.access_token, "User-Agent": "DiscordBot (https://mcsnowtiers-1.onrender.com, 1.0)" } }).then(async r => {
