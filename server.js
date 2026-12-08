@@ -75,9 +75,6 @@ app.get("/auth/discord/callback", async (req, res) => {
     });
     if (!t.access_token) throw new Error("token error: " + (t.error_description || t.error));
     const u = await fetch("https://discord.com/api/users/@me", { headers: { Authorization: "Bearer " + t.access_token, "User-Agent": "DiscordBot (https://mcsnowtiers-1.onrender.com, 1.0)" } }).then(async r => {
-      const txt = await r.text();
-      try { return JSON.parse(txt); }
-      catch { throw new Error("Discord status " + r.status + ": " + txt.slice(0, 300)); }
     });
       const txt = await r.text();
       try { return JSON.parse(txt); }
