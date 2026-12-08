@@ -67,11 +67,10 @@ app.get("/auth/discord/callback", async (req, res) => {
   try {
     const c = ck(req);
     if (!req.query.code || !c.st_state || c.st_state !== req.query.state) throw new Error("bad state");
-    const t = await fetch("https://discord.com/api/oauth2/token", { method: "POST", headers: { "Content-Type": "application/x-www-form-urlencoded", "User-Agent": "DiscordBot (https://mcsnowtiers-1.onrender.com, 1.0)" },
-      body: new URLSearchParams({ client_id: CID, client_secret: SEC, grant_type: "authorization_code", code: req.query.code, redirect_uri: REDIR }) }).then(async r => {
+ const u = await fetch("https://discord.com/api/users/@me", { headers: { Authorization: "Bearer " + t.access_token, "User-Agent": "DiscordBot (https://mcsnowtiers-1.onrender.com, 1.0)" } }).then(async r => {
       const txt = await r.text();
       try { return JSON.parse(txt); }
-      catch { throw new Error("Discord status " + r.status + ": " + txt.slice(0, 300)); }
+      catch { throw new Error("Discord status " + r.status + ": " + txt.slice(0, 300));
     });
     if (!t.access_token) throw new Error("token error: " + (t.error_description || t.error));
     const u = await fetch("https://discord.com/api/users/@me", { headers: { Authorization: "Bearer " + t.access_token, "User-Agent": "DiscordBot (https://mcsnowtiers-1.onrender.com, 1.0)" } }).then(async r => {
