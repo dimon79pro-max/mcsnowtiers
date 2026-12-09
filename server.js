@@ -94,12 +94,18 @@ app.put("/api/data", own, async (req, res) => {
   const d = clean(req.body || {}); if (!d) return res.status(400).json({ error: "bad data" });
   await kvSet("data", d); res.json({ ok: true });
 });
+function notifyDiscord(r) {
+  if (!E.DISCORD_WEBHOOK) return;
+  const esc = x => String(x || "-").replace(/[@`*_~|>]/g, "");
+  fetch(E.DISCORD_WEBHOOK, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ username: "SnowTiers", allowed_mentions: { parse: [] }, embeds: [{ title: "New test request", color: 0x5865F2, fields: [{ name: "Nickname", value: esc(r.n), inline: true }, { name: "Mode", value: esc(r.mo), inline: true }, { name: "Comment", value: esc(r.c) }, { name: "Discord", value: esc(r.dn), inline: true }], timestamp: new Date().toISOString() }] }) }).catch(e => console.warn("webhook failed:", e.message));
+}
 app.post("/api/requests", async (req, res) => {
   const m = me(req); if (!m) return res.status(401).json({ error: "login" });
   const b = req.body || {}, n = String(b.n || "").trim().slice(0, 16); if (!n) return res.status(400).json({ error: "nick" });
   const rq = await kvGet("requests", {});
   rq[m.id] = { n, mo: String(b.mo || "").slice(0, 16), c: String(b.c || "").slice(0, 60), dn: m.name, ts: Date.now() };
   await kvSet("requests", rq); res.json({ ok: true });
+  notifyDiscord(rq[m.id]);
 });
 app.get("/api/requests", own, async (req, res) => {
   const rq = await kvGet("requests", {});
